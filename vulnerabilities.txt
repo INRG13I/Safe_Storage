@@ -1,0 +1,32 @@
+1. Stack overflow caused by scanf at lines 54, 58, 59, 66, 67, 79, 80, 87, 88
+	Impact: possbile crash or code exection
+	Fix: use a bounded read
+	Example of corect implementation: 
+	For line 54: scanf_s("%9s", command, (unsigned)_countof(command));
+	For lines 58, 66, 79, 87 (if MAX_PATH remains defined as 260): scanf_s("%259s", arg1, (unsigned)_countof(arg1));
+	For lines 59, 67, 80, 88 (if MAX_PATH remains defined as 260): scanf_s("%259s", arg2, (unsigned)_countof(arg2));
+
+2. Logging credentials in cleartext at lines 61 and 69
+	Impact:disclosure of secrets. completely defets any effort to protect stored passwords
+	Fix: never print passwords
+	Example of corect implementation:
+	For line 61: printf("register with username [%s]\r\n", arg1);
+	For line 69: printf("login with username [%s]\r\n", arg1); 
+
+3. Use of unitialized/stale data by ignoring scanf return values at lines 54, 58, 59, 66, 67, 79, 80, 87, 88
+	Impact: if scanf fails, variables keep previous contents or uninitialized data, which is then passed to the SafeStorage API.
+	Fix: check the return and handle failures
+	Example of correct implementation for line 54:
+
+	if (scanf_s("%9s", command, (unsigned)_countof(command)) != 1) {
+    		// on failure, do not use 'command' further in this iteration
+	}
+
+4. Fragile command comparison by memcmp at lines 56, 64, 72, 77, 85, 93
+	Impact: malformed input can confuse the parser
+	Fix: Use string functions and explicit termination guarantees along with safe input handling 
+
+5. Ignoring return values from the SafeStorage API at lines 62, 70, 75, 83, 91
+	Impact:the CLI may behave as if operations succeeded even when the library reported failure resulting in misleading the user and hiding security-relevant failures.
+	Fix: Check and react to the status
+
