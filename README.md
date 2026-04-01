@@ -53,7 +53,7 @@ If a low-privileged user manually creates the `\users` directory or `users.txt` 
 │   ├── SafeStorageUnitTests.vcxproj.user
 │   └── test_includes.hpp
 └── vulnerabilities.txt
-
+```
 
 ## Build & Run Instructions
 
